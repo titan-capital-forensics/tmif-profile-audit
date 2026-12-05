@@ -1,0 +1,200 @@
+--- rats_tmif_00_verbatim.cddl
++++ rats_tmif_01_rfc8610.cddl
+@@ -1,16 +1,16 @@
+-; Verbatim CDDL extracted from draft-laurie-rats-tmif-00 (Figures 2-4)
++; RFC 8610-valid CDDL patch for draft-laurie-rats-tmif-01
+ ; Extension to draft-ietf-rats-corim measurement-values-map
+ $$measurement-values-map-extension //= (
+   ? &(tmif-claims: -70001) => tmif-component-claims
+ )
+ 
+ tmif-component-claims = {
+-  &(component-role: 1): component-role-type,
+-  &(vector: 2): transparency-vector-map,
+-  ? &(derived-tier: 3): 0..6,
+-  ? &(mitigated-threats: 4): [ + mitigation-claim-map ],
+-  ? &(governance-claims: 5): [ + governance-claim-map ],
+-  ? &(supply-chain-receipts: 6): [ + supply-chain-anchor ],
++  &(component-role: 1) => component-role-type,
++  &(vector: 2) => transparency-vector-map,
++  ? &(derived-tier: 3) => 0..6,
++  ? &(mitigated-threats: 4) => [ + mitigation-claim-map ],
++  ? &(governance-claims: 5) => [ + governance-claim-map ],
++  ? &(supply-chain-receipts: 6) => [ + supply-chain-anchor ],
+   * $$tmif-component-extension
+ }
+ 
+@@ -26,40 +26,40 @@
+ 
+ transparency-vector-map = {
+   ; 0=none, 1=unwitnessed, 2=witnessed
+-  &(log-assurance: 1): 0..2,
++  &(log-assurance: 1) => 0..2,
+   ; 0=none, 1=digest, 2=auditor, 3=bin, 4=src
+-  &(artifact-visibility: 2): 0..4,
++  &(artifact-visibility: 2) => 0..4,
+   ; 0=never, 1=audit, 2=embargoed, 3=pre-deploy
+-  &(disclosure-timing: 3): 0..3,
++  &(disclosure-timing: 3) => 0..3,
+   ; Required when disclosure-timing == 2
+-  ? &(max-embargo-seconds: 4): uint,
++  ? &(max-embargo-seconds: 4) => uint,
+   ; 0=rvp, 1=attested, 2=repro-build, 3=replay
+-  &(refval-reproducibility: 5): 0..3,
++  &(refval-reproducibility: 5) => 0..3,
+   ; 0=unverified .. 4=formal-impl
+-  &(verification-rigor: 6): 0..4,
++  &(verification-rigor: 6) => 0..4,
+   ; e.g., ISO 15408 EAL / Protection Profile URNs
+-  ? &(assurance-profiles: 7): [ + uri-or-urn ]
++  ? &(assurance-profiles: 7) => [ + uri-or-urn ]
+ }
+ 
+ mitigation-claim-map = {
+-  &(threat-id: 1): uri-or-urn,
+-  ? &(threat-category: 2): "stride" / "physical" /
++  &(threat-id: 1) => uri-or-urn,
++  ? &(threat-category: 2) => "stride" / "physical" /
+                            "policy_governance" /
+                            "runtime_behavior" / tstr,
+   ; Explicit false when physical attacks are out of scope
+-  &(in-scope: 3): bool,
+-  ? &(description: 4): tstr,
+-  ? &(vector-override: 5): transparency-vector-map,
++  &(in-scope: 3) => bool,
++  ? &(description: 4) => tstr,
++  ? &(vector-override: 5) => transparency-vector-map,
+   ; Build artifacts OR runtime record replay bundles
+-  ? &(artifacts: 6): [ + uri-or-urn ],
++  ? &(artifacts: 6) => [ + uri-or-urn ],
+   * $$tmif-mitigation-extension
+ }
+ 
+ governance-claim-map = {
+-  &(policy-id: 1): uri-or-urn,
+-  ? &(jurisdiction: 2): tstr,
+-  &(enforcement-mechanisms: 3): [ + tstr ],
+-  ? &(artifacts: 4): [ + uri-or-urn ]
++  &(policy-id: 1) => uri-or-urn,
++  ? &(jurisdiction: 2) => tstr,
++  &(enforcement-mechanisms: 3) => [ + tstr ],
++  ? &(artifacts: 4) => [ + uri-or-urn ]
+ }
+ 
+ supply-chain-anchor =
+@@ -71,53 +71,53 @@
+ JC<T, I> = T / I
+ 
+ tmif-endorsement = {
+-  JC<"tmif_version", 1>: "0.3.0",
+-  JC<"system_identifier", 2>: uri-or-urn,
+-  JC<"system_version", 3>: tstr,
+-  JC<"issued_at", 4>: time-rfc3339,
+-  JC<"valid_until", 5>: time-rfc3339,
+-  ? JC<"nonce", 6>: bstr / tstr,
+-  ? JC<"total_tcb_node_count", 7>: uint,
+-  JC<"components", 8>: [ + tmif-component-node ],
+-  ? JC<"governance_claims", 9>: [ + governance-claim-map ],
+-  ? JC<"endorsement_id", 10>: uri-or-urn / bstr,
+-  ? JC<"supersedes", 11>: [ + digest-entry ],
+-  ? JC<"sequence_number", 12>: uint,
++  JC<"tmif_version", 1> => "0.3.0",
++  JC<"system_identifier", 2> => uri-or-urn,
++  JC<"system_version", 3> => tstr,
++  JC<"issued_at", 4> => time-rfc3339,
++  JC<"valid_until", 5> => time-rfc3339,
++  ? JC<"nonce", 6> => bstr / tstr,
++  ? JC<"total_tcb_node_count", 7> => uint,
++  JC<"components", 8> => [ + tmif-component-node ],
++  ? JC<"governance_claims", 9> => [ + governance-claim-map ],
++  ? JC<"endorsement_id", 10> => uri-or-urn / bstr,
++  ? JC<"supersedes", 11> => [ + digest-entry ],
++  ? JC<"sequence_number", 12> => uint,
+ 
+-  ? JC<"inter_component_channels", 13>:
+-    [ + channel-binding-claim ],
++  ? JC<"inter_component_channels", 13> =>
++    [ + rats-channel-binding-claim ],
+   * $$tmif-endorsement-extension
+ }
+ 
+ tmif-component-node = {
+-  JC<"component_identifier", 1>: uri-or-urn,
+-  JC<"component_version", 2>: tstr,
+-  JC<"component_role", 3>: component-role-type,
+-  ? JC<"reference_measurements", 4>: [ + digest-entry ],
+-  JC<"transparency_vector", 5>: transparency-vector-map,
+-  ? JC<"derived_tier", 6>: 0..6,
+-  ? JC<"claims", 7>: [ + mitigation-claim-map ],
+-  ? JC<"supply_chain_receipts", 8>: [ + supply-chain-anchor ],
+-  ? JC<"submodules", 9>: [ + tmif-component-node ],
++  JC<"component_identifier", 1> => uri-or-urn,
++  JC<"component_version", 2> => tstr,
++  JC<"component_role", 3> => component-role-type,
++  ? JC<"reference_measurements", 4> => [ + digest-entry ],
++  JC<"transparency_vector", 5> => transparency-vector-map,
++  ? JC<"derived_tier", 6> => 0..6,
++  ? JC<"claims", 7> => [ + mitigation-claim-map ],
++  ? JC<"supply_chain_receipts", 8> => [ + supply-chain-anchor ],
++  ? JC<"submodules", 9> => [ + tmif-component-node ],
+   ; For federated-remote-service nodes
+-  ? JC<"remote_endorsement_uri", 10>: uri-or-urn,
++  ? JC<"remote_endorsement_uri", 10> => uri-or-urn,
+   * $$tmif-node-extension
+ }
+ 
+-channel-binding-claim = {
+-  JC<"source_component_id", 1>: uri-or-urn,
+-  JC<"target_component_id", 2>: uri-or-urn,
+-  JC<"protocol", 3>: "ra_tls_1_3" / "noise_attested" /
++rats-channel-binding-claim = {
++  JC<"source_component_id", 1> => uri-or-urn,
++  JC<"target_component_id", 2> => uri-or-urn,
++  JC<"protocol", 3> => "ra_tls_1_3" / "noise_attested" /
+                      "pcie_tdisp" / tstr,
+-  ? JC<"attested_mutual", 4>: bool,
++  ? JC<"attested_mutual", 4> => bool,
+   ; Measured policy for external I/O proxy
+-  ? JC<"egress_policy_digest", 5>: digest-entry
++  ? JC<"egress_policy_digest", 5> => digest-entry
+ }
+ 
+ digest-entry = {
+-  JC<"alg", 1>: int / tstr,   ; COSE / Named Hash Algorithm ID
+-  JC<"val", 2>: bstr / tstr,  ; Reference Value or root digest
+-  ? JC<"measurement_source", 3>: "tee_quote" / "event_log" /
++  JC<"alg", 1> => int / tstr,   ; COSE / Named Hash Algorithm ID
++  JC<"val", 2> => bstr / tstr,  ; Reference Value or root digest
++  ? JC<"measurement_source", 3> => "tee_quote" / "event_log" /
+                                  "config_manifest" /
+                                  "runtime_record_root" / tstr
+ }
+@@ -129,14 +129,20 @@
+ )
+ 
+ ear-tmif-appraisal-map = {
+-  &(foundational-tcb-transparent: 1): bool,
+-  &(all-tcb-nodes-attested: 2): bool,
+-  &(effective-guardrail-vector: 3): transparency-vector-map,
+-  ? &(effective-guardrail-tier: 4): 0..6,
+-  ? &(minimum-tcb-tier: 5): 0..6,
+-  ? &(physical-attacks-in-scope: 6): bool,
+-  ? &(unattested-or-opaque-components: 7): [ + uri-or-urn ],
+-  ? &(verification-basis: 8): "self_asserted" /
++  &(foundational-tcb-transparent: 1) => bool,
++  &(all-tcb-nodes-attested: 2) => bool,
++  &(effective-guardrail-vector: 3) => transparency-vector-map,
++  ? &(effective-guardrail-tier: 4) => 0..6,
++  ? &(minimum-tcb-tier: 5) => 0..6,
++  ? &(physical-attacks-in-scope: 6) => bool,
++  ? &(unattested-or-opaque-components: 7) => [ + uri-or-urn ],
++  ? &(verification-basis: 8) => "self_asserted" /
+                               "auditor_corroborated" /
+                               "mechanically_verified" / tstr
+ }
++
++; Minimal standalone RFC 8610 extension-socket stubs (external CoRIM/EAR parents)
++$$tmif-component-extension //= ()
++$$tmif-mitigation-extension //= ()
++$$tmif-endorsement-extension //= ()
++$$tmif-node-extension //= ()

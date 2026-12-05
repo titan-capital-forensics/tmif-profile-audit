@@ -1,0 +1,178 @@
+; RFC 8610-valid CDDL patch for draft-laurie-scitt-tmif-profile-01
+scitt-artifact-provenance = {
+  &(schema-version: 1) => 1,
+  &(artifact-id: 2) => tstr,           ; Matches CWT sub
+  &(artifact-version: 3) => tstr,
+  &(artifact-type: 4) => "firmware" / "bootloader" / "kernel" /
+                       "sandbox" / "application" /
+                       "model_weights" / "runtime_record_log" /
+                       tstr,
+  ; Expected Reference Values or runtime record root
+  &(binary-digests: 5) => [ + hash-entry ],
+  &(visibility-mode: 6) => &(
+    digest-only: 1,        ; Only binary-digests are public
+    auditor-restricted: 2, ; Accessible to accredited 3P auditors
+    public-binary: 3,      ; Binary or record bundle downloadable
+    public-source: 4       ; Source code publicly inspectable
+  ),
+  &(disclosure-schedule: 7) => disclosure-schedule-map,
+  ? &(build-provenance: 8) => build-provenance-map,
+  ? &(formal-proofs: 9) => [ + formal-proof-entry ],
+  ? &(artifact-uris: 10) => [ + tstr ],
+  ? &(record-replay-provenance: 11) => record-replay-map,
+  ; CWT cti of superseded statement
+  ? &(supersedes-cti: 12) => bstr,
+  * $$provenance-extension
+}
+
+hash-entry = {
+  ; COSE Hash Algorithm ID (e.g., -16 for SHA-256)
+  &(alg: 1) => int / tstr,
+  &(val: 2) => bstr
+
+}
+
+disclosure-schedule-map = {
+  &(timing-mode: 1) => &(
+    audit-time-only: 1,
+    embargoed-retrospective: 2,
+    pre-deployment: 3
+  ),
+  ; Epoch seconds when source/binary unlocks
+  ? &(embargo-until: 2) => uint,
+  ; Prevents post-embargo source swap
+  ? &(precommitted-source-digest: 3) => hash-entry,
+  ? &(embargo-rationale: 4) => "security_patch" /
+                             "commercial_window" / tstr
+}
+
+build-provenance-map = {
+  &(reproducibility-mode: 1) => &(
+    unverified-build: 0,
+    attested-isolated-builder: 1,
+    deterministic-reproducible: 2
+  ),
+  &(source-repo-uri: 2) => tstr,
+  &(source-commit-digest: 3) => hash-entry,
+  ? &(build-recipe-uri: 4) => tstr,
+  ? &(slsa-provenance-uri: 5) => tstr,
+  ; Optional RATS CMW (RFC 9999) of builder TEE
+  ? &(builder-attestation-cmw: 6) => bstr,
+  ; Detached binary/application code signature
+  ? &(artifact-signature-uri: 7) => tstr,
+  ; Code-signing key thumbprint, cert, or OIDC ID
+  ? &(signer-identity: 8) => tstr
+}
+
+record-replay-map = {
+  &(tree-algorithm: 1) => "rfc6962" / "scitt_merkle" / tstr,
+  ; Matches binary-digests root commitment
+  &(merkle-root-digest: 2) => hash-entry,
+  ; Number of chained records committed
+  &(record-count: 3) => uint,
+  ; Manifest + records for deterministic replay
+  &(replay-bundle-uri: 4) => tstr,
+  ; Optional detached leaf-hash sequence
+  ? &(leaf-hashes-uri: 5) => tstr,
+  ; URIs to witness or timestamp anchor proofs
+  ? &(external-anchor-proofs: 6) => [ + tstr ]
+}
+
+formal-proof-entry = {
+  &(proof-scope: 1) => "protocol_spec" /
+                     "implementation_invariant",
+  &(prover-toolchain: 2) => "tla+" / "proverif" / "tamarin" /
+                          "coq" / "lean" / "isabelle" / tstr,
+  &(property-urn: 3) => tstr,
+  &(proof-artifact-digest: 4) => hash-entry,
+  &(proof-artifact-uri: 5) => tstr,
+  ; Allows hotfix binaries to cite stable spec proof
+  ? &(applies-to-spec-version: 6) => tstr
+}
+
+scitt-independent-rebuild = {
+  &(schema-version: 1) => 1,
+  ; CWT cti of scitt-artifact-provenance
+  &(target-provenance-cti: 2) => bstr,
+  &(verification-mode: 3) => "reproducible_build" /
+                           "deterministic_replay",
+  ; Required for reproducible_build
+  ? &(source-commit-digest: 4) => hash-entry,
+  ; Required for deterministic_replay
+  ? &(replay-bundle-digest: 5) => hash-entry,
+  ; Reproduced binary digests or Merkle root
+  &(reproduced-digests: 6) => [ + hash-entry ],
+  ; false logs a build or replay refutation
+  &(match-confirmed: 7) => bool,
+  &(verification-environment-uri: 8) => tstr,
+  ? &(verifier-attestation-cmw: 9) => bstr
+}
+
+scitt-audit-statement = {
+  &(schema-version: 1) => 1,
+  ; Provenance or System Manifest cti
+  &(target-statement-cti: 2) => bstr,
+  &(audited-digests: 3) => [ + hash-entry ],
+  ; e.g., "urn:iso:std:iso-iec:15408:eal5"
+  &(evaluation-framework: 4) => tstr,
+  ? &(protection-profile-uri: 5) => tstr,
+  &(inspection-depth: 6) => "blackbox_binary" /
+                          "nda_source_review" /
+                          "public_source_review",
+  ; Threat URNs verified by lab
+  &(verified-threat-mitigations: 7) => [ + tstr ],
+  &(audit-report-uri: 8) => tstr,
+  ? &(audit-report-digest: 9) => hash-entry,
+  ? &(valid-until: 10) => uint
+}
+
+scitt-system-manifest = {
+  &(schema-version: 1) => 1,
+  &(system-id: 2) => tstr,         ; Matches CWT sub
+  &(system-version: 3) => tstr,
+  ; Prevents silent omission of TCB hops
+  &(total-tcb-node-count: 4) => uint,
+  &(components: 5) => [ + system-component-ref ],
+  ? &(inter-component-channels: 6) => [ + scitt-channel-binding-claim ],
+  ? &(governance-policies: 7) => [ + system-governance-claim ],
+  ; CWT cti of prior system manifest
+  ? &(supersedes-cti: 8) => bstr,
+  * $$system-manifest-extension
+}
+
+system-component-ref = {
+  &(component-id: 1) => tstr,
+  &(component-role: 2) => "foundational_tcb" /
+                        "isolation_guardrail" /
+                        "application_logic" /
+                        "opaque_data_payload" /
+                        "federated_remote_service",
+  &(provenance-statement-cti: 3) => bstr,
+  ; Embedded COSE Receipt (RFC 9942)
+  &(provenance-receipt: 4) => bstr,
+  ; Rebuilds, Replays & 3P Audits
+  ? &(corroborating-statement-ctis: 5) => [ + bstr ],
+  ; 3P SCITT manifest cti or URI
+  ? &(remote-system-manifest-ref: 6) => bstr / tstr
+}
+
+scitt-channel-binding-claim = {
+  &(source-component-id: 1) => tstr,
+  &(target-component-id: 2) => tstr,
+  &(protocol: 3) => "ra_tls_1_3" / "noise_attested" /
+                  "pcie_tdisp" / tstr,
+  ? &(attested-mutual: 4) => bool,
+  ; Policy digest for controlled external I/O
+  ? &(egress-policy-digest: 5) => hash-entry
+}
+
+system-governance-claim = {
+  &(policy-urn: 1) => tstr,
+  ? &(jurisdiction: 2) => tstr,
+  &(enforcement-summary: 3) => tstr,
+  ? &(evidence-uris: 4) => [ + tstr ]
+}
+
+; Minimal standalone RFC 8610 extension-socket stubs
+$$provenance-extension //= ()
+$$system-manifest-extension //= ()

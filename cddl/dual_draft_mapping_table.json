@@ -1,0 +1,90 @@
+{
+  "schema_version": "2.0.0",
+  "source_drafts": {
+    "scitt": "draft-laurie-scitt-tmif-profile-00",
+    "rats": "draft-laurie-rats-tmif-00",
+    "corim": "draft-ietf-rats-corim-12",
+    "ear": "draft-ietf-rats-ear-07"
+  },
+  "component_role_mapping": {
+    "scitt_ref": "draft-laurie-scitt-tmif-profile-00 Section 3.5 L648-652 (tstr)",
+    "rats_ref": "draft-laurie-rats-tmif-00 Section 4.1.2 L844-860 (uint / int / tstr)",
+    "forward_map_scitt_to_rats": {
+      "foundational_tcb": 1,
+      "isolation_guardrail": 2,
+      "application_logic": 3,
+      "opaque_data_payload": 4,
+      "federated_remote_service": 6
+    },
+    "unmapped_in_scitt": [
+      {
+        "rats_name": "untrusted-host",
+        "rats_id": 5,
+        "impact": "Fail-closed rejection required if RATS node role=5 appears without SCITT provenance waiver"
+      }
+    ]
+  },
+  "visibility_mode_mapping": {
+    "scitt_ref": "Section 3.2 L375-379 (visibility-mode: 1..4)",
+    "rats_ref": "Section 4.1.2 L866 (artifact-visibility: 0..4)",
+    "map": {
+      "1": {"scitt": "digest-only", "rats": "digest_only", "rats_id": 1},
+      "2": {"scitt": "auditor-restricted", "rats": "auditor_restricted", "rats_id": 2},
+      "3": {"scitt": "public-binary", "rats": "public_binary", "rats_id": 3},
+      "4": {"scitt": "public-source", "rats": "public_source", "rats_id": 4}
+    },
+    "rats_only_values": {"0": "none (no SCITT provenance statement registered)"}
+  },
+  "timing_mode_mapping": {
+    "scitt_ref": "Section 3.2 L407-410 (timing-mode: 1..3)",
+    "rats_ref": "Section 4.1.2 L868 (disclosure-timing: 0..3)",
+    "map": {
+      "1": {"scitt": "audit-time-only", "rats": "audit_time_only", "rats_id": 1},
+      "2": {"scitt": "embargoed-retrospective", "rats": "embargoed_retrospective", "rats_id": 2},
+      "3": {"scitt": "pre-deployment", "rats": "pre_deployment", "rats_id": 3}
+    },
+    "rats_only_values": {"0": "never"}
+  },
+  "reproducibility_mapping": {
+    "scitt_ref": "Section 3.2 L385, L421-424",
+    "rats_ref": "Section 4.1.2 L872 (refval-reproducibility: 0..3)",
+    "map": {
+      "0": {"scitt": "unverified-build", "rats": "rvp_asserted", "rats_id": 0},
+      "1": {"scitt": "attested-isolated-builder", "rats": "attested_builder", "rats_id": 1},
+      "2": {"scitt": "deterministic-reproducible", "rats": "reproducible_build", "rats_id": 2},
+      "record-replay-provenance": {"scitt": "record-replay-map", "rats": "deterministic_replay", "rats_id": 3}
+    }
+  },
+  "supersession_and_receipt_seam": {
+    "scitt_supersession": "single supersedes-cti: bstr (L387, L642); Optional registration check (L731-733)",
+    "rats_supersession": "supersedes: [ + digest-entry ] + sequence_number: uint (L963-964); MUST reject rollback (L1403-1407)",
+    "scitt_receipt_binding": "provenance-statement-cti (L653) + provenance-receipt (L655)",
+    "rats_receipt_binding": "supply-chain-anchor = uri-or-urn / bstr .cbor any (L900-902)"
+  },
+  "hash_algorithm_and_timestamp_seam": {
+    "scitt_hash_entry": "hash-entry: alg int / tstr (COSE Hash Algorithm ID, e.g. -16 = SHA-256), val bstr (SCITT L391-394)",
+    "rats_digest_entry": "digest-entry: alg int / tstr (COSE / Named Information Hash Algorithm ID; Named Info 1=sha-256 collides with COSE 1=A128GCM), val bstr / tstr with no canonical encoding (RATS L1004-1007)",
+    "upstream_ear_digest": "draft-ietf-rats-ear-07 mc.digest-value-type = mc.eat.JC<mc.bytes-b64u, bytes>",
+    "scitt_timestamps": "uint epoch seconds (valid-until L590, embargo-until L413)",
+    "rats_timestamps": "time-rfc3339 = tstr unconstrained by .regexp or Tag 0 (issued_at L956, valid_until L957, L1012), alongside relative uint max-embargo-seconds (L870)"
+  },
+  "upstream_corim_ear_iana_alignment": {
+    "corim_registry_title_actual": "CoMID Measurement Values Map (draft-ietf-rats-corim-12 Section 11.9 L7797)",
+    "rats_tmif_corim_registry_cited": "CoRIM Measurement Values Map (draft-laurie-rats-tmif-00 Section 7.2 L1469)",
+    "ear_registry_actual": "IANA JWT Claims and IANA CWT Claims registries (draft-ietf-rats-ear-07 Section 9.1 L1829-1834); no EAR Appraisal Extension registry exists",
+    "rats_tmif_ear_registry_cited": "EAR Appraisal Extension registry (draft-laurie-rats-tmif-00 Section 7.2 L1471)",
+    "ear_dual_format_key_rule": "draft-ietf-rats-ear-07 Section 4.5 Fig 7 L1521 uses eat.JC<\"ear_teep_claims\", 65000> (pattern applicable to TMIF as eat.JC<\"ear_tmif_appraisal\", TBD2>) and eat.JC<J, C> = eat.JSON-ONLY<J> / eat.CBOR-ONLY<C> (L2420); rats-tmif-00 L950 JC<T, I> = T / I permits mixed text+int CBOR keys and integer-only EAR -70002",
+    "application_tmif_json_gap": "media type application/tmif+json (L1459) cannot serialize transparency-vector-map (L862), mitigation-claim-map (L878), or governance-claim-map (L889) under RFC 8259 because their CBOR map keys 1..7 lack JSON text aliases"
+  },
+  "table1_tier_monotonicity_gap": {
+    "rats_ref": "draft-laurie-rats-tmif-00 Section 3.2 Table 1 L621-665",
+    "non_monotonic_witness": {
+      "log_assurance": 2,
+      "artifact_visibility": 3,
+      "disclosure_timing": 2,
+      "refval_reproducibility": 3,
+      "verification_rigor": 4
+    },
+    "reason": "Satisfies L4 (Record Layer) and L5 (code 6) while failing L3 (artifact_visibility == public_source) and pre_deployment"
+  }
+}
