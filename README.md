@@ -1,5 +1,7 @@
 # tmif-profile-audit
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18211/badge)](https://www.bestpractices.dev/en/projects/18211)
+
 Independent dual-draft formal verification, RFC 8610 CDDL conformance, and deterministic `COSE_Sign1` / CBOR test suite for:
 - `draft-laurie-scitt-tmif-profile-00`
 - `draft-laurie-rats-tmif-00`
